@@ -1,6 +1,7 @@
 package it.unipd.dei.webapp.servlet.page;
 
 import it.unipd.dei.webapp.model.PacPlan;
+import it.unipd.dei.webapp.model.PacPlanView;
 import it.unipd.dei.webapp.model.User;
 import it.unipd.dei.webapp.service.PacPlanService;
 import jakarta.servlet.ServletException;
@@ -11,6 +12,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -61,12 +65,36 @@ public class PacListServlet extends AbstractPageServlet {
 
         try {
             List<PacPlan> plans = pacPlanService.getPlansByUser(user.getId());
-            request.setAttribute("pacPlans", plans);
+            LocalDate today = LocalDate.now();
+
+            int activeCount = 0;
+            BigDecimal monthlyCommitment = BigDecimal.ZERO;
+            BigDecimal combinedTarget    = BigDecimal.ZERO;
+            List<PacPlanView> planViews  = new ArrayList<>();
+
+            for (PacPlan p : plans) {
+                if (p.isActive()) {
+                    activeCount++;
+                    if (p.getMonthlyAmount() != null) {
+                        monthlyCommitment = monthlyCommitment.add(p.getMonthlyAmount());
+                    }
+                }
+                if (p.getTargetAmount() != null) {
+                    combinedTarget = combinedTarget.add(p.getTargetAmount());
+                }
+                planViews.add(new PacPlanView(p, today));
+            }
+
+            request.setAttribute("pacPlanViews",      planViews);
+            request.setAttribute("activeCount",        activeCount);
+            request.setAttribute("monthlyCommitment",  monthlyCommitment);
+            request.setAttribute("combinedTarget",     combinedTarget);
+            request.setAttribute("hasPlans",           !plans.isEmpty());
         } catch (Exception e) {
             logger.log(Level.SEVERE, "Failed to load PAC plans for user " + user.getId(), e);
             request.setAttribute("errorMessage", "Unable to load PAC plans.");
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/pac/list.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/pac/list.jsp").forward(request, response);
     }
 }

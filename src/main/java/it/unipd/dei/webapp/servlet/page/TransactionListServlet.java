@@ -45,6 +45,6 @@ public class TransactionListServlet extends AbstractPageServlet {
             request.setAttribute("errorMessage", "Unable to load wallets.");
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/transactions/list.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/transactions/list.jsp").forward(request, response);
     }
 }

@@ -1,9 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="it.unipd.dei.webapp.model.User" %>
-<%
-    User user = (User) session.getAttribute("authenticatedUser");
-    String ctxPath = request.getContextPath();
-%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,27 +12,27 @@
     <link rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/tokens.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/base.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/layout.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/components.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/tables.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/forms.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/dashboard.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/forecast.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tokens.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/base.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/layout.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tables.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forecast.css">
 </head>
-<body data-context-path="<%= ctxPath %>">
+<body data-context-path="${pageContext.request.contextPath}">
 
 <div class="app-shell">
 
-    <jsp:include page="/WEB-INF/jsp/common/_sidebar.jsp">
+    <jsp:include page="/jsp/common/_sidebar.jsp">
         <jsp:param name="navActive" value="forecast"/>
     </jsp:include>
 
     <main class="app-main">
 
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="<%= ctxPath %>/dashboard">FinTrack</a> / <span>Forecast</span>
+            <a href="${pageContext.request.contextPath}/dashboard">FinTrack</a> / <span>Forecast</span>
         </nav>
 
         <header class="page-header">
@@ -234,7 +230,7 @@
     </main>
 </div>
 
-<script src="<%= ctxPath %>/static/js/forecast.js"></script>
+<script src="${pageContext.request.contextPath}/js/forecast.js"></script>
 
 </body>
 </html>

@@ -39,7 +39,7 @@ public class RegisterServlet extends AbstractPageServlet {
             request.setAttribute("errorMessage", "Unable to complete registration right now.");
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/auth/register.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/auth/register.jsp").forward(request, response);
     }
 
     @Override

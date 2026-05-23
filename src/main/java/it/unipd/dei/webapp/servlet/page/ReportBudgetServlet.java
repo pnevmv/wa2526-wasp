@@ -99,18 +99,18 @@ public class ReportBudgetServlet extends AbstractPageServlet {
 
 
             request.setAttribute("budgetResult",result);
-            request.getRequestDispatcher("/WEB-INF/jsp/calculator/budgetreport.jsp").forward(request, response);
+            request.getRequestDispatcher("/jsp/calculator/budgetreport.jsp").forward(request, response);
 
         } catch (ValidationException e) {
 
             request.setAttribute("errorMessage", e.getMessage());
-            request.getRequestDispatcher("/WEB-INF/jsp/calculator/calculator.jsp").forward(request, response);
+            request.getRequestDispatcher("/jsp/calculator/calculator.jsp").forward(request, response);
 
         }
         catch (NumberFormatException e) {
 
             request.setAttribute("errorMessage", "Please enter valid numbers.");
-            request.getRequestDispatcher("/WEB-INF/jsp/calculator/calculator.jsp").forward(request, response);
+            request.getRequestDispatcher("/jsp/calculator/calculator.jsp").forward(request, response);
 
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Database error computing budget breakdown", e);

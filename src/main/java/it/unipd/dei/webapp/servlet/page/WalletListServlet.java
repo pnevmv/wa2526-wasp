@@ -71,6 +71,6 @@ public class WalletListServlet extends AbstractPageServlet {
             request.setAttribute("wallets", Collections.emptyList());
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/wallets/list.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/wallets/list.jsp").forward(request, response);
     }
 }

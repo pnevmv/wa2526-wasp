@@ -46,6 +46,6 @@ public class DashboardServlet extends AbstractPageServlet {
             request.setAttribute("errorMessage", "Unable to load dashboard data.");
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/dashboard/dashboard.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/dashboard/dashboard.jsp").forward(request, response);
     }
 }

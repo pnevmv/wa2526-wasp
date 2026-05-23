@@ -25,6 +25,6 @@ public class ForecastPageServlet extends AbstractPageServlet {
             return;
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/forecast/forecast.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/forecast/forecast.jsp").forward(request, response);
     }
 }

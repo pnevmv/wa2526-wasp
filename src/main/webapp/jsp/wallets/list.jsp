@@ -1,16 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="it.unipd.dei.webapp.model.WalletSummary" %>
-<%@ page import="it.unipd.dei.webapp.model.WalletType" %>
-<%@ page import="it.unipd.dei.webapp.model.User" %>
-<%@ page import="it.unipd.dei.webapp.util.HtmlUtil" %>
-<%@ page import="java.util.List" %>
-<%
-    User user = (User) session.getAttribute("authenticatedUser");
-    List<WalletSummary> wallets = (List<WalletSummary>) request.getAttribute("wallets");
-    String errorMessage   = (String) request.getAttribute("errorMessage");
-    String successMessage = (String) request.getAttribute("successMessage");
-    String ctxPath = request.getContextPath();
-%>
+<%@ taglib prefix="c"   uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn"  uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,29 +13,27 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/tokens.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/base.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/layout.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/components.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/tables.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/forms.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/dashboard.css">
-    <link rel="stylesheet" href="<%= ctxPath %>/static/css/wallets.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tokens.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/base.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/layout.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/components.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tables.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/wallets.css">
 </head>
 <body>
 
 <div class="app-shell">
 
-    <!-- Sidebar -->
-    <jsp:include page="/WEB-INF/jsp/common/_sidebar.jsp">
+    <jsp:include page="/jsp/common/_sidebar.jsp">
         <jsp:param name="navActive" value="wallets"/>
     </jsp:include>
 
-    <!-- Main Content -->
     <main class="app-main">
 
         <nav class="breadcrumb">
-            <a href="<%= ctxPath %>/dashboard">FinTrack</a> / <span>Wallets</span>
+            <a href="${pageContext.request.contextPath}/dashboard">FinTrack</a> / <span>Wallets</span>
         </nav>
 
         <div class="page-header">
@@ -58,20 +47,19 @@
             </button>
         </div>
 
-        <% if (errorMessage != null) { %>
+        <c:if test="${not empty errorMessage}">
             <div class="alert alert-error">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <%= HtmlUtil.escape(errorMessage) %>
+                <c:out value="${errorMessage}"/>
             </div>
-        <% } %>
-        <% if (successMessage != null) { %>
+        </c:if>
+        <c:if test="${not empty successMessage}">
             <div class="alert alert-success">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                <%= HtmlUtil.escape(successMessage) %>
+                <c:out value="${successMessage}"/>
             </div>
-        <% } %>
+        </c:if>
 
-        <!-- Toolbar + Table -->
         <div class="card card--padded">
             <div class="tx-toolbar">
                 <div class="form-input-group">
@@ -99,50 +87,69 @@
                         </tr>
                     </thead>
                     <tbody id="wallets-body">
-                    <% if (wallets == null || wallets.isEmpty()) { %>
-                        <tr><td colspan="5" class="table-empty">No wallets yet. Create your first wallet.</td></tr>
-                    <% } else { for (WalletSummary wallet : wallets) {
-                        String typeName = wallet.getType().name();
-                        String typeLabel;
-                        String badgeClass;
-                        switch (typeName) {
-                            case "CASH":        typeLabel = "Cash";        badgeClass = "badge-wallet-cash";        break;
-                            case "BANK_ACCOUNT": typeLabel = "Bank";        badgeClass = "badge-wallet-bank";        break;
-                            case "CREDIT_CARD": typeLabel = "Credit Card"; badgeClass = "badge-wallet-credit-card"; break;
-                            case "INVESTMENT":  typeLabel = "Investment";  badgeClass = "badge-wallet-investment";  break;
-                            default:            typeLabel = typeName;      badgeClass = "badge-primary";            break;
-                        }
-                        boolean isNegative = wallet.getBalance() != null && wallet.getBalance().signum() < 0;
-                        String balanceClass = isNegative ? "amount-neg" : "amount-pos";
-                        String balanceSign  = isNegative ? "" : "+";
-                    %>
-                        <tr data-type="<%= typeName %>" data-name="<%= HtmlUtil.escape(wallet.getName().toLowerCase()) %>">
-                            <td><strong><%= HtmlUtil.escape(wallet.getName()) %></strong></td>
-                            <td><span class="badge <%= badgeClass %>"><%= typeLabel %></span></td>
-                            <td><%= HtmlUtil.escape(wallet.getCurrency()) %></td>
-                            <td class="num">
-                                <span class="<%= balanceClass %>">
-                                    <%= balanceSign %><%= wallet.getBalance() != null ? String.format("%,.2f", wallet.getBalance()) : "0.00" %>
-                                </span>
-                            </td>
-                            <td class="actions">
-                                <button class="btn btn-icon btn-ghost btn-sm js-edit-wallet" title="Edit"
-                                        data-id="<%= wallet.getId() %>"
-                                        data-name="<%= HtmlUtil.escape(wallet.getName()) %>"
-                                        data-type="<%= typeName %>"
-                                        data-currency="<%= HtmlUtil.escape(wallet.getCurrency()) %>">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                                </button>
-                                <form action="<%= ctxPath %>/wallets/delete" method="post" class="form--inline js-delete-wallet"
-                                      data-name="<%= HtmlUtil.escape(wallet.getName()) %>">
-                                    <input type="hidden" name="walletId" value="<%= wallet.getId() %>">
-                                    <button type="submit" class="btn btn-icon btn-ghost btn-sm" title="Delete">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon--danger"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    <% } } %>
+                        <c:choose>
+                            <c:when test="${empty wallets}">
+                                <tr><td colspan="5" class="table-empty">No wallets yet. Create your first wallet.</td></tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="wallet" items="${wallets}">
+                                    <c:choose>
+                                        <c:when test="${wallet.type == 'CASH'}">
+                                            <c:set var="typeLabel"  value="Cash"/>
+                                            <c:set var="badgeClass" value="badge-wallet-cash"/>
+                                        </c:when>
+                                        <c:when test="${wallet.type == 'BANK_ACCOUNT'}">
+                                            <c:set var="typeLabel"  value="Bank"/>
+                                            <c:set var="badgeClass" value="badge-wallet-bank"/>
+                                        </c:when>
+                                        <c:when test="${wallet.type == 'CREDIT_CARD'}">
+                                            <c:set var="typeLabel"  value="Credit Card"/>
+                                            <c:set var="badgeClass" value="badge-wallet-credit-card"/>
+                                        </c:when>
+                                        <c:when test="${wallet.type == 'INVESTMENT'}">
+                                            <c:set var="typeLabel"  value="Investment"/>
+                                            <c:set var="badgeClass" value="badge-wallet-investment"/>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:set var="typeLabel"  value="${wallet.type}"/>
+                                            <c:set var="badgeClass" value="badge-primary"/>
+                                        </c:otherwise>
+                                    </c:choose>
+                                    <tr data-type="${wallet.type}" data-name="${fn:escapeXml(fn:toLowerCase(wallet.name))}">
+                                        <td><strong><c:out value="${wallet.name}"/></strong></td>
+                                        <td><span class="badge ${badgeClass}"><c:out value="${typeLabel}"/></span></td>
+                                        <td><c:out value="${wallet.currency}"/></td>
+                                        <td class="num">
+                                            <c:choose>
+                                                <c:when test="${wallet.balance < 0}">
+                                                    <span class="amount-neg"><fmt:formatNumber value="${wallet.balance}" type="number" minFractionDigits="2" maxFractionDigits="2"/></span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="amount-pos">+<fmt:formatNumber value="${wallet.balance}" type="number" minFractionDigits="2" maxFractionDigits="2"/></span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td class="actions">
+                                            <button class="btn btn-icon btn-ghost btn-sm js-edit-wallet" title="Edit"
+                                                    data-id="${wallet.id}"
+                                                    data-name="${fn:escapeXml(wallet.name)}"
+                                                    data-type="${wallet.type}"
+                                                    data-currency="${fn:escapeXml(wallet.currency)}">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                            </button>
+                                            <form action="${pageContext.request.contextPath}/wallets/delete" method="post"
+                                                  class="form--inline js-delete-wallet"
+                                                  data-name="${fn:escapeXml(wallet.name)}">
+                                                <input type="hidden" name="walletId" value="${wallet.id}">
+                                                <button type="submit" class="btn btn-icon btn-ghost btn-sm" title="Delete">
+                                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="icon--danger"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
                     </tbody>
                 </table>
             </div>
@@ -160,7 +167,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <form action="<%= ctxPath %>/wallets/create" method="post" class="form">
+        <form action="${pageContext.request.contextPath}/wallets/create" method="post" class="form">
             <div class="form-field">
                 <label class="form-label form-required" for="create-name">Name</label>
                 <input class="form-input" id="create-name" name="name" type="text" maxlength="80" required placeholder="e.g. Main checking">
@@ -177,7 +184,7 @@
             </div>
             <div class="form-field">
                 <label class="form-label form-required" for="create-currency">Currency</label>
-                <input class="form-input" id="create-currency" name="currency" type="text" maxlength="3" required placeholder="e.g. EUR — max 3 characters">
+                <input class="form-input" id="create-currency" name="currency" type="text" maxlength="3" required placeholder="e.g. EUR &mdash; max 3 characters">
             </div>
             <div class="modal__footer">
                 <button type="button" class="btn btn-ghost" id="create-modal-cancel">Cancel</button>
@@ -196,7 +203,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
-        <form action="<%= ctxPath %>/wallets/edit" method="post" class="form">
+        <form action="${pageContext.request.contextPath}/wallets/edit" method="post" class="form">
             <input type="hidden" id="edit-wallet-id" name="walletId">
             <div class="form-field">
                 <label class="form-label form-required" for="edit-name">Name</label>
@@ -224,6 +231,6 @@
     </div>
 </div>
 
-<script src="<%= ctxPath %>/static/js/wallets.js"></script>
+<script src="${pageContext.request.contextPath}/js/wallets.js"></script>
 </body>
 </html>

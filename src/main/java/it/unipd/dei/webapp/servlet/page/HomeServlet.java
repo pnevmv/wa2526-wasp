@@ -13,6 +13,6 @@ public class HomeServlet extends AbstractPageServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        request.getRequestDispatcher("/WEB-INF/jsp/home.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/home.jsp").forward(request, response);
     }
 }

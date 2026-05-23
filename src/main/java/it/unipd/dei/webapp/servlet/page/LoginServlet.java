@@ -39,7 +39,7 @@ public class LoginServlet extends AbstractPageServlet {
             request.setAttribute("errorMessage", "Unable to complete login right now.");
         }
 
-        request.getRequestDispatcher("/WEB-INF/jsp/auth/login.jsp").forward(request, response);
+        request.getRequestDispatcher("/jsp/auth/login.jsp").forward(request, response);
     }
 
     @Override
