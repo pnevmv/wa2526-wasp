@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebFilter(filterName = "StaticCacheFilter", urlPatterns = "/static/*")
+@WebFilter(filterName = "StaticCacheFilter", urlPatterns = {"/css/*", "/js/*"})
 public class StaticCacheFilter implements Filter {
 
     @Override
